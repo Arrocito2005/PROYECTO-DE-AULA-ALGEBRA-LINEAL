@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Alerta Temprana de Deslizamientos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:opsz@9..40&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Proyecto de aula · Eliminación de Gauss 3x3</p>
+        <h1>Simulador inteligente de alerta temprana de deslizamientos</h1>
+        <p class="hero-text">
+          Una experiencia web para modelar la estabilidad del suelo, construir la matriz aumentada
+          y resolver el sistema paso a paso con el método de Gauss.
+        </p>
+        <div class="hero-actions">
+          <button class="primary" id="loadPdfPreset">Cargar ejemplo del PDF</button>
+          <button class="secondary" id="stormScenario">Simular tormenta fuerte</button>
+        </div>
+      </div>
+
+      <section class="status-panel">
+        <p class="status-label">Estado actual del terreno</p>
+        <div class="status-light" id="statusLight">
+          <span class="status-dot"></span>
+          <strong id="alertTitle">Riesgo medio</strong>
+        </div>
+        <p class="status-explanation" id="alertExplanation">
+          El terreno necesita observación. La humedad y el peso aplicado están empujando el sistema
+          hacia una condición intermedia.
+        </p>
+        <div class="status-metrics">
+          <article>
+            <span>Humedad</span>
+            <strong id="metricHumidity">72%</strong>
+          </article>
+          <article>
+            <span>Peso</span>
+            <strong id="metricWeight">3.0 kg</strong>
+          </article>
+          <article>
+            <span>Filtración</span>
+            <strong id="metricTime">14 s</strong>
+          </article>
+        </div>
+      </section>
+    </header>
+
+    <main class="layout">
+      <section class="card controls-card">
+        <div class="section-heading">
+          <p class="eyebrow">1. Variables físicas</p>
+          <h2>Control del experimento</h2>
+        </div>
+
+        <div class="slider-grid">
+          <label class="slider-field">
+            <span>Humedad del suelo</span>
+            <input id="humiditySlider" type="range" min="40" max="95" value="72">
+            <strong><span id="humidityValue">72</span>%</strong>
+          </label>
+
+          <label class="slider-field">
+            <span>Peso aplicado</span>
+            <input id="weightSlider" type="range" min="1" max="8" step="0.1" value="3">
+            <strong><span id="weightValue">3.0</span> kg</strong>
+          </label>
+
+          <label class="slider-field">
+            <span>Tiempo de filtración</span>
+            <input id="timeSlider" type="range" min="5" max="30" value="14">
+            <strong><span id="timeValue">14</span> s</strong>
+          </label>
+
+          <label class="slider-field">
+            <span>Intensidad de lluvia</span>
+            <input id="rainSlider" type="range" min="0" max="100" value="55">
+            <strong><span id="rainValue">55</span>/100</strong>
+          </label>
+        </div>
+
+        <div class="mini-grid">
+          <article class="mini-card">
+            <span>Resistencia interna esperada</span>
+            <strong id="predictedResistance">Media</strong>
+          </article>
+          <article class="mini-card">
+            <span>Presión del agua</span>
+            <strong id="predictedPressure">Moderada</strong>
+          </article>
+          <article class="mini-card">
+            <span>Compactación</span>
+            <strong id="predictedCompaction">Aceptable</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="card data-card">
+        <div class="section-heading">
+          <p class="eyebrow">2. Datos experimentales</p>
+          <h2>Tabla editable de la maqueta</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Muestra</th>
+                <th>Humedad (%)</th>
+                <th>Peso (kg)</th>
+                <th>Tiempo (s)</th>
+              </tr>
+            </thead>
+            <tbody id="samplesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="button-row">
+          <button class="secondary" id="fillCurrentSample">Usar lectura actual en la fila 1</button>
+          <button class="secondary" id="buildSuggestedMatrix">Construir matriz sugerida</button>
+        </div>
+      </section>
+
+      <section class="card matrix-card">
+        <div class="section-heading">
+          <p class="eyebrow">3. Sistema 3x3</p>
+          <h2>Matriz aumentada para eliminación de Gauss</h2>
+        </div>
+
+        <div class="matrix-grid" id="matrixGrid"></div>
+
+        <div class="legend">
+          <span><b>x</b> = resistencia interna</span>
+          <span><b>y</b> = presión del agua</span>
+          <span><b>z</b> = nivel de compactación</span>
+        </div>
+
+        <div class="button-row">
+          <button class="primary" id="solveButton">Resolver sistema</button>
+          <button class="ghost" id="resetMatrix">Restablecer matriz</button>
+        </div>
+      </section>
+
+      <section class="card results-card">
+        <div class="section-heading">
+          <p class="eyebrow">4. Resultados</p>
+          <h2>Interpretación del terreno</h2>
+        </div>
+
+        <div class="results-grid">
+          <article class="result-box">
+            <span>x</span>
+            <strong id="resultX">15.21</strong>
+            <small>Resistencia interna</small>
+          </article>
+          <article class="result-box">
+            <span>y</span>
+            <strong id="resultY">36.33</strong>
+            <small>Presión del agua</small>
+          </article>
+          <article class="result-box">
+            <span>z</span>
+            <strong id="resultZ">38.06</strong>
+            <small>Compactación</small>
+          </article>
+        </div>
+
+        <div class="risk-banner" id="riskBanner">
+          <strong id="bannerLabel">Alerta amarilla</strong>
+          <p id="bannerText">La estabilidad es intermedia. Se recomienda monitoreo continuo del modelo físico.</p>
+        </div>
+      </section>
+
+      <section class="card steps-card">
+        <div class="section-heading">
+          <p class="eyebrow">5. Procedimiento</p>
+          <h2>Gauss paso a paso</h2>
+        </div>
+
+        <div id="stepsContainer" class="steps-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
